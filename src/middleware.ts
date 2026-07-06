@@ -2,6 +2,15 @@ import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 export async function middleware(request: NextRequest) {
+  // Judging-only build: send "/" straight to /plan with a real HTTP redirect.
+  // Doing this in middleware (rather than calling redirect() from a static
+  // root page component) avoids a Next.js static-optimization edge case where
+  // a fully static page's redirect() never sets a Location header for
+  // non-JS/initial HTML requests.
+  if (request.nextUrl.pathname === "/") {
+    return NextResponse.redirect(new URL("/plan", request.url));
+  }
+
   let response = NextResponse.next({ request: { headers: request.headers } });
 
   const supabase = createServerClient(
@@ -74,5 +83,6 @@ export const config = {
     "/ai-planner/:path*",
     "/admin/:path*",
     "/login",
+    "/",
   ],
 };
